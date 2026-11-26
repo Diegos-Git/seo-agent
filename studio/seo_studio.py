@@ -25,6 +25,7 @@ from urllib.parse import urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import seo_lib as lib  # noqa: E402
+import plugin_share as share  # noqa: E402
 
 STATIC = Path(__file__).resolve().parent / "static"
 
@@ -78,6 +79,8 @@ def make_handler(root: Path):
                     return self._send(200, lib.read_article(root, cfg, path.rsplit("/", 1)[1]))
                 if path == "/api/audit":
                     return self._send(200, lib.load_audit(root, cfg))
+                if path == "/api/share":
+                    return self._send(200, share.status())
                 if path.startswith("/api/preview/"):
                     parts = path.split("/")
                     return self._send(200, lib.build_payload(parts[4], *_load(root, cfg, parts[3]), cfg))
@@ -124,6 +127,18 @@ def make_handler(root: Path):
                 if path == "/api/config":
                     lib.save_config(root, data)
                     return self._send(200, lib.load_config(root))
+                if path == "/api/share/identity":
+                    return self._send(200, share.set_identity(data.get("name", ""), data.get("github_user", ""), data.get("repo", "")))
+                if path == "/api/share/publish":
+                    return self._send(200, share.publish(data.get("visibility", "public")))
+                if path == "/api/share/open-folder":
+                    share.open_folder()
+                    return self._send(200, {"ok": True})
+                if path == "/api/share/sign-in":
+                    share.github_sign_in()
+                    return self._send(200, {"ok": True})
+            except share.ShareError as e:
+                return self._send(400, {"error": str(e)})
             except FileNotFoundError:
                 return self._send(404, {"error": "Not found"})
             except (ValueError, KeyError, lib.PublishError) as e:
@@ -177,7 +192,13 @@ def main(argv=None):
             cmd_init(root)
         elif args.cmd == "serve":
             url = f"http://127.0.0.1:{args.port}/"
-            httpd = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(root))
+            try:
+                httpd = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(root))
+            except OSError:
+                print(f"SEO Studio is already running at {url}. Opening it.")
+                if not args.no_open:
+                    webbrowser.open(url)
+                return 0
             print(f"SEO Studio running at {url}  (project: {root})  Ctrl+C to stop")
             if not args.no_open:
                 webbrowser.open(url)

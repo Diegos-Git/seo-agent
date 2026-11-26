@@ -27,7 +27,9 @@ In your website's project folder, ask Claude:
 3. **“Write an article about &lt;topic&gt;.”** A draft appears with status *Needs review*.
 4. **“Open SEO Studio.”** Review, edit, approve and publish at <http://127.0.0.1:4417>.
 
-Or run the studio yourself:
+Or double-click **Open SEO Studio.command** in the plugin folder and pick your site's folder. To share your own copy, use the studio's **Share plugin** tab: enter your name and GitHub username, then publish in a couple of clicks.
+
+Or run the studio from a terminal:
 
 ```bash
 python3 /path/to/seo-agent/studio/seo_studio.py serve

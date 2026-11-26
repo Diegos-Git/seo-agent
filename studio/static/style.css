@@ -248,6 +248,23 @@ dialog h2 { margin: 0 0 14px; font-size: 17px; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 .toast.error { background: var(--fail); color: #fff; }
 
+/* share */
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.step { display: grid; grid-template-columns: 34px 1fr; gap: 14px; }
+.step.done .step-num { background: var(--pass); }
+.step.locked { opacity: .55; }
+.step-num { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; }
+.step-body h3 { margin: 4px 0 4px; font-size: 15px; }
+.step-body > p { margin: 0 0 12px; }
+.inline-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.howto { margin: 10px 0 14px; padding-left: 20px; }
+.howto li { margin: 6px 0; }
+.copy-line { display: flex; gap: 8px; align-items: center; background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin: 8px 0; font: 13px var(--mono); }
+.copy-line span { flex: 1; overflow-x: auto; white-space: nowrap; }
+.signed-in { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; }
+.ok-text { color: var(--pass); font-weight: 600; }
+.err-text { color: var(--fail); }
+
 /* responsive */
 @media (max-width: 1200px) {
   .articles-view { grid-template-columns: 250px minmax(0, 1fr) 340px; }

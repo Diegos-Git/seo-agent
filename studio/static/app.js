@@ -44,7 +44,9 @@
     $$(".view").forEach((v) => (v.hidden = v.id !== `view-${name}`));
     if (name === "audit") loadAudit();
     if (name === "settings") fillSettings();
+    if (name === "share") loadShare();
     store.set("seo.view", name);
+    history.replaceState(null, "", "#" + name);
   }
 
   // ------------------------------------------------------------------ article list
@@ -449,6 +451,88 @@
     } catch (err) { fail(err); }
   }
 
+
+  // ------------------------------------------------------------------ share plugin
+  let shareVis = "public";
+  async function loadShare() {
+    try { S.share = await api("GET", "/api/share"); renderShare(); } catch (e) { fail(e); }
+  }
+
+  function copyLine(text) {
+    return `<div class="copy-line"><span>${esc(text)}</span><button class="link-btn" data-copy="${esc(text)}">Copy</button></div>`;
+  }
+
+  function renderShare() {
+    const st = S.share;
+    $("#share-dot").hidden = st.configured;
+    const f = $("#share-form");
+    if (!f.dataset.touched) { f.elements.namedItem("name").value = st.name; f.github_user.value = st.github_user; f.repo.value = st.repo; }
+    $("#step-details").classList.toggle("done", st.configured);
+
+    const pub = $("#share-publish"), step2 = $("#step-publish");
+    step2.classList.toggle("locked", !st.configured);
+    step2.classList.toggle("done", !!st.remote);
+    const folderBtn = `<button class="btn" data-share="open-folder">Show plugin folder</button>`;
+    if (!st.configured) {
+      pub.innerHTML = `<p class="muted small">Save your details first.</p>`;
+    } else if (st.remote) {
+      pub.innerHTML = `<p class="small"><span class="ok-text">✓ On GitHub</span> · <a href="${esc(st.repo_url)}" target="_blank" rel="noopener">${esc(st.repo_url)}</a></p>
+        <div class="inline-actions">
+          ${st.gh && st.gh_login ? `<button class="btn ${st.unpushed ? "primary" : ""}" data-share="publish">${st.unpushed ? "Upload latest changes" : "Upload again"}</button>` : `<span class="muted small">Upload new changes with GitHub Desktop: open it and click <strong>Push origin</strong>.</span>`}
+          <a class="btn" href="${esc(st.repo_url)}" target="_blank" rel="noopener">Open on GitHub</a>
+        </div>`;
+    } else if (st.gh && st.gh_login) {
+      pub.innerHTML = `<p class="muted small"><span class="signed-in">Signed in to GitHub as <strong>${esc(st.gh_login)}</strong></span></p>
+        ${st.gh_login.toLowerCase() !== st.github_user.toLowerCase() ? `<p class="small err-text">Your GitHub sign-in (${esc(st.gh_login)}) doesn't match the username above (${esc(st.github_user)}). Change the username in step 1 to match.</p>` : ""}
+        <div class="field"><span class="small muted" style="display:block;margin-bottom:6px">Who can see it?</span>
+          <div class="seg"><button class="seg-btn ${shareVis === "public" ? "active" : ""}" data-vis="public">Public (anyone can install)</button><button class="seg-btn ${shareVis === "private" ? "active" : ""}" data-vis="private">Private (only you)</button></div>
+        </div>
+        <div class="inline-actions"><button class="btn primary" data-share="publish">Publish to GitHub</button><span class="muted small">Creates <strong>${esc(st.github_user)}/${esc(st.repo)}</strong> and uploads the plugin.</span></div>`;
+    } else if (st.gh) {
+      pub.innerHTML = `<p class="small">Sign in to GitHub once. A window opens: press <strong>Enter</strong>, then approve in your browser.</p>
+        <div class="inline-actions"><button class="btn primary" data-share="sign-in">Sign in to GitHub</button><button class="btn" data-share="refresh">I've signed in, check again</button></div>`;
+    } else {
+      pub.innerHTML = `<p class="small">Use the free <strong>GitHub Desktop</strong> app:</p>
+        <ol class="howto small">
+          <li><a href="https://desktop.github.com/" target="_blank" rel="noopener">Download GitHub Desktop</a>, open it, and sign in as <strong>${esc(st.github_user)}</strong>.</li>
+          <li>Choose <strong>File → Add Local Repository…</strong>, then pick the plugin folder. ${folderBtn}</li>
+          <li>Click <strong>Publish repository</strong>. Name it <strong>${esc(st.repo)}</strong>, and untick <em>Keep this code private</em> if you want anyone to be able to install it.</li>
+        </ol>
+        <div class="inline-actions"><button class="btn" data-share="refresh">I've published it, check again</button></div>`;
+    }
+
+    const inst = $("#share-install"), step3 = $("#step-install");
+    step3.classList.toggle("locked", !st.remote);
+    inst.innerHTML = st.configured
+      ? `<p class="muted small">${st.remote ? "Send these two lines to anyone using Claude Code. They paste them into Claude, one at a time." : "Once it's on GitHub, people install it with these two lines in Claude Code:"}</p>
+         ${st.install.map(copyLine).join("")}
+         ${st.remote ? `<p class="muted small">Or just share the link: <a href="${esc(st.repo_url)}" target="_blank" rel="noopener">${esc(st.repo_url)}</a></p>` : ""}`
+      : `<p class="muted small">Save your details first.</p>`;
+  }
+
+  async function shareAction(action) {
+    try {
+      if (action === "publish") {
+        const what = S.share.remote ? "Upload the latest changes to GitHub?" : `Create ${shareVis === "private" ? "a private" : "a public"} GitHub repository ${S.share.github_user}/${S.share.repo} and upload the plugin?`;
+        if (!confirm(what)) return;
+        const btn = $('[data-share="publish"]');
+        if (btn) { btn.disabled = true; btn.textContent = "Uploading…"; }
+        S.share = await api("POST", "/api/share/publish", { visibility: shareVis });
+        toast("Published to GitHub");
+      } else if (action === "sign-in") {
+        await api("POST", "/api/share/sign-in", {});
+        toast("Finish signing in, then click “check again”");
+        return;
+      } else if (action === "open-folder") {
+        await api("POST", "/api/share/open-folder", {});
+        return;
+      } else {
+        S.share = await api("GET", "/api/share");
+      }
+      renderShare();
+    } catch (e) { fail(e); loadShare(); }
+  }
+
   // ------------------------------------------------------------------ wiring
   function slugify(s) { return s.toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_]+/g, "-").replace(/-+/g, "-").slice(0, 70).replace(/-$/, ""); }
 
@@ -471,6 +555,12 @@
       if (e.target.id === "changes-btn") doRequestChanges($("#change-notes").value);
       if (e.target.id === "revoke-btn") doRequestChanges($("#revoke-notes").value);
       if (e.target.id === "copy-manual") copyManual();
+      const sh = e.target.closest("[data-share]");
+      if (sh) shareAction(sh.dataset.share);
+      const vis = e.target.closest("[data-vis]");
+      if (vis) { e.preventDefault(); shareVis = vis.dataset.vis; renderShare(); }
+      const cp = e.target.closest("[data-copy]");
+      if (cp) navigator.clipboard.writeText(cp.dataset.copy).then(() => toast("Copied"), () => fail(new Error("Clipboard unavailable")));
       const af = e.target.closest("[data-afilter]");
       if (af) { S.auditFilter = af.dataset.afilter; renderAudit(); }
     });
@@ -504,6 +594,19 @@
       try { S.audit = await api("POST", "/api/audit", S.audit); S.auditDirty = false; renderAudit(); toast("Audit saved"); } catch (e) { fail(e); }
     });
     $("#settings-form").addEventListener("submit", saveSettings);
+    const sf = $("#share-form");
+    sf.addEventListener("input", () => { sf.dataset.touched = "1"; $("#share-saved").textContent = ""; });
+    sf.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = sf.querySelector("button[type=submit]");
+      btn.disabled = true;
+      try {
+        S.share = await api("POST", "/api/share/identity", { name: sf.elements.namedItem("name").value, github_user: sf.github_user.value, repo: sf.repo.value });
+        delete sf.dataset.touched;
+        $("#share-saved").innerHTML = `<span class="ok-text">✓ Saved. Your name is now on the plugin.</span>`;
+        renderShare();
+      } catch (err) { fail(err); } finally { btn.disabled = false; }
+    });
 
     const dlg = $("#new-dialog"), nf = $("#new-form");
     $("#new-article").addEventListener("click", () => { nf.reset(); dlg.showModal(); });
@@ -538,10 +641,11 @@
       $("#setup-banner").hidden = S.app.has_config;
       await loadArticles();
       api("GET", "/api/audit").then((a) => { S.audit = a; renderAudit(); }).catch(() => {});
+      api("GET", "/api/share").then((st) => { S.share = st; $("#share-dot").hidden = st.configured; }).catch(() => {});
       const last = store.get("seo.article");
       const pick = S.articles.find((a) => a.id === last) || S.articles.find((a) => a.status === "review") || S.articles[0];
       if (pick) await openArticle(pick.id);
-      const view = store.get("seo.view", "articles");
+      const view = ["articles", "audit", "settings", "share"].includes(location.hash.slice(1)) ? location.hash.slice(1) : store.get("seo.view", "articles");
       if (view !== "articles") showView(view);
     } catch (e) { fail(e); }
   }

@@ -17,6 +17,7 @@
       <button class="tab active" data-view="articles" role="tab">Articles <span class="count" id="review-count" hidden></span></button>
       <button class="tab" data-view="audit" role="tab">Site audit <span class="count" id="audit-count" hidden></span></button>
       <button class="tab" data-view="settings" role="tab">Settings</button>
+      <button class="tab" data-view="share" role="tab">Share plugin <span class="count" id="share-dot" hidden>!</span></button>
     </nav>
     <div class="project" id="project" title=""></div>
   </header>
@@ -186,6 +187,50 @@
         <p class="muted small">Medium, LinkedIn and Substack: use <strong>Copy for manual posting</strong> on an approved article. Medium's “Import a story” sets the canonical link for you.</p>
       </section>
     </form>
+  </main>
+
+
+  <!-- SHARE -->
+  <main id="view-share" class="view page-view" hidden>
+    <div class="page">
+      <div class="page-head">
+        <div>
+          <h1>Share your plugin</h1>
+          <p class="muted">Put your name on it and publish it to GitHub so anyone can install it. A few clicks, no code.</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li class="card step" id="step-details">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h3>Your details</h3>
+            <p class="muted small">Shown as the plugin's author and used in the install link. Updates every file that mentions them.</p>
+            <form id="share-form" autocomplete="off">
+              <div class="row2">
+                <label class="field"><span>Your name</span><input name="name" required placeholder="Jane Doe"></label>
+                <label class="field"><span>GitHub username</span><input name="github_user" required placeholder="janedoe" autocapitalize="off" spellcheck="false"></label>
+              </div>
+              <label class="field"><span>Repository name <em class="hint">leave as is unless you want a different name</em></span><input name="repo" placeholder="seo-agent" autocapitalize="off" spellcheck="false"></label>
+              <div class="inline-actions"><button class="btn primary" type="submit">Save details</button><span id="share-saved" class="small"></span></div>
+            </form>
+          </div>
+        </li>
+        <li class="card step" id="step-publish">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h3>Put it on GitHub</h3>
+            <div id="share-publish"><p class="muted small">Checking…</p></div>
+          </div>
+        </li>
+        <li class="card step" id="step-install">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h3>Send people the install link</h3>
+            <div id="share-install"></div>
+          </div>
+        </li>
+      </ol>
+    </div>
   </main>
 
   <dialog id="new-dialog">

@@ -25,6 +25,8 @@ This explains how the project is put together and how to run it, from zero to a 
 
 ## Part 2: Try it locally (5 minutes)
 
+Double-click **Open SEO Studio.command** and click **Cancel** to open the demo. Or, from a terminal:
+
 ```bash
 cd ~/seo-agent
 python3 studio/seo_studio.py --root example serve
@@ -50,18 +52,17 @@ claude --plugin-dir ~/seo-agent
    - **Medium / LinkedIn / Substack:** click **Copy for manual posting**. For Medium, use *Import a story* on your live URL, which sets the canonical link.
 7. Publish to your own site first. Cross-post a few days later, once Google has indexed the original.
 
-## Part 4: Open-source it
+## Part 4: Open-source it (no code)
 
-1. Replace `YOUR_NAME` and `YOUR_GITHUB_USER` in `.claude-plugin/*.json`, `LICENSE` and `README.md`.
-2. Add a screenshot of the studio to the README (`docs/screenshot.png`).
-3. Create and push the repo:
-   ```bash
-   gh repo create seo-agent --public --source=. --push
-   gh release create v0.1.0 --notes "First release"
-   ```
-4. Add topics: `claude-code`, `claude-code-plugin`, `seo`, `content-marketing`.
-5. Test a clean install: `/plugin marketplace add YOUR_GITHUB_USER/seo-agent`, then `/plugin install seo-agent@seo-agent`.
-6. Share it on community lists (awesome-claude-code), r/ClaudeAI, and a Show HN post, with a demo GIF.
+1. Double-click **Open SEO Studio.command** in the plugin folder. Click **Cancel** in the folder picker to open the demo.
+2. Go to the **Share plugin** tab.
+3. **Step 1:** enter your name and GitHub username, then click **Save details**. This updates the author, license and install links in every file.
+4. **Step 2:** put it on GitHub.
+   - If the GitHub CLI is installed, click **Sign in to GitHub** once, then **Publish to GitHub**.
+   - Otherwise, follow the GitHub Desktop steps shown there: add the folder, then click **Publish repository**.
+5. **Step 3:** copy the two install lines and send them to people.
+
+Optional: add a screenshot of the studio to the README, and add the topics `claude-code`, `claude-code-plugin` and `seo` on the GitHub repo page.
 
 ## Part 5: Recommended cadence
 
