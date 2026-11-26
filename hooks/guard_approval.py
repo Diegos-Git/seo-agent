@@ -18,6 +18,7 @@ except ValueError:
 tool = event.get("tool_name", "")
 inp = event.get("tool_input") or {}
 
+DOC_FILES = {"README.md", "GUIDE.md", "CHANGELOG.md", "CONTRIBUTING.md", "SKILL.md", "LICENSE.md"}
 APPROVE_API = re.compile(r"/api/articles/[^\s/]+/approve")
 APPROVAL_FIELDS = re.compile(r'^\s*(status:\s*["\']?(approved|published)\b|approved_hash:|approved_by:|approved_at:)', re.M)
 
@@ -31,11 +32,15 @@ if tool == "Bash":
     cmd = inp.get("command", "")
     if APPROVE_API.search(cmd):
         block("Claude can't call the approval endpoint.")
-    if re.search(r"approved_(hash|by|at)|status\W{0,6}(approved|published)", cmd) and re.search(r"\.md\b|articles", cmd):
-        block("Claude can't write approval fields into article files.")
+    if re.search(r"approved_(hash|by|at)|status\W{0,6}(approved|published)", cmd):
+        # Only article files matter. Docs like README.md and the tool's own source are fine to edit.
+        md_refs = re.findall(r"[\w./*~-]*\.md\b", cmd)
+        article_refs = [m for m in md_refs if m.rsplit("/", 1)[-1] not in DOC_FILES]
+        if article_refs or re.search(r"\barticles/", cmd):
+            block("Claude can't write approval fields into article files.")
 elif tool in ("Write", "Edit", "MultiEdit"):
     path = inp.get("file_path", "")
-    if path.endswith(".md"):
+    if path.endswith(".md") and path.rsplit("/", 1)[-1] not in DOC_FILES:
         texts = [inp.get("content", ""), inp.get("new_string", "")]
         texts += [e.get("new_string", "") for e in inp.get("edits", []) or []]
         olds = [inp.get("old_string", "")] + [e.get("old_string", "") for e in inp.get("edits", []) or []]

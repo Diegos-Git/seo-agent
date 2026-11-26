@@ -145,7 +145,7 @@
     pill.className = `status-pill s-${st}`;
     pill.textContent = st === "stale" ? "Edited after approval" : STATUS_LABEL[m.status];
     const banners = [];
-    if (a.approval.stale) banners.push(`<div class="editor-banner fail"><strong>This article changed after it was approved.</strong>Publishing is blocked until someone reviews and approves it again.</div>`);
+    if (a.approval.stale) banners.push(`<div class="editor-banner fail"><strong>This article or its publish settings changed after it was approved.</strong>Publishing is blocked until someone reviews and approves it again.</div>`);
     if (m.status === "changes_requested" && m.review_notes) banners.push(`<div class="editor-banner warn"><strong>Changes requested</strong><p>${esc(m.review_notes)}</p></div>`);
     if ((m.status === "approved" || m.status === "published") && a.approval.valid) banners.push(`<div class="editor-banner pass"><strong>Approved by ${esc(m.approved_by)}</strong>Editing anything readers see will send it back for review.</div>`);
     $("#editor-banners").innerHTML = banners.join("");

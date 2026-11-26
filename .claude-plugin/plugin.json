@@ -1,6 +1,6 @@
 {
   "name": "seo-agent",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "SEO agent for Claude Code: audits and fixes your site, drafts product articles, and publishes them only after a person approves them in a local review UI.",
   "author": {
     "name": "Diego M"

@@ -162,9 +162,26 @@ def serialize(meta: dict, body: str) -> str:
 
 # --------------------------------------------------------------------------- articles
 
-def content_hash(meta: dict, body: str) -> str:
+def publish_context(meta: dict, cfg: dict) -> dict:
+    """Everything outside the article file that changes what gets published.
+
+    Approval covers this too, so changing a setting after approval (like the site URL,
+    which the canonical link is built from) counts as new content and needs re-approval.
+    """
+    site = cfg.get("site") or {}
+    return {
+        "canonical": canonical_for(meta, cfg),
+        "site_output_dir": site.get("output_dir", ""),
+        "site_filename_pattern": site.get("filename_pattern", ""),
+        "site_frontmatter_map": site.get("frontmatter_map", {}),
+        "hashnode_publication_id": (cfg.get("hashnode") or {}).get("publication_id", ""),
+    }
+
+
+def content_hash(meta: dict, body: str, cfg: dict) -> str:
     visible = {k: v for k, v in meta.items() if k not in APPROVAL_EXEMPT}
-    blob = json.dumps(visible, sort_keys=True, ensure_ascii=False) + "\n" + body.strip()
+    blob = json.dumps({"meta": visible, "publish": publish_context(meta, cfg)}, sort_keys=True, ensure_ascii=False)
+    blob += "\n" + body.strip()
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
 
@@ -184,11 +201,11 @@ def _article_path(root: Path, cfg: dict, article_id: str) -> Path:
     return path
 
 
-def approval_state(meta: dict, body: str) -> dict:
+def approval_state(meta: dict, body: str, cfg: dict) -> dict:
     status = meta.get("status", "draft")
     if status not in ("approved", "published"):
         return {"approved": False, "valid": False, "stale": False}
-    valid = meta.get("approved_hash") == content_hash(meta, body)
+    valid = meta.get("approved_hash") == content_hash(meta, body, cfg)
     return {"approved": True, "valid": valid, "stale": not valid}
 
 
@@ -201,7 +218,7 @@ def read_article(root: Path, cfg: dict, article_id: str) -> dict:
         "id": article_id,
         "meta": meta,
         "body": body,
-        "approval": approval_state(meta, body),
+        "approval": approval_state(meta, body, cfg),
         "canonical": canonical_for(meta, cfg),
         "checks": run_checks(meta, body, cfg),
         "mtime": path.stat().st_mtime,
@@ -250,7 +267,7 @@ def save_article(root: Path, cfg: dict, article_id: str, meta: dict, body: str) 
     if requested in ("approved", "published") and old_status not in ("approved", "published"):
         requested = old_status  # cannot self-approve through a save
     meta["status"] = requested
-    if meta["status"] in ("approved", "published") and meta.get("approved_hash") != content_hash(meta, body):
+    if meta["status"] in ("approved", "published") and meta.get("approved_hash") != content_hash(meta, body, cfg):
         meta["status"] = "review"
         for k in ("approved_by", "approved_at", "approved_hash"):
             meta.pop(k, None)
@@ -289,7 +306,7 @@ def approve(root: Path, cfg: dict, article_id: str, reviewer: str, checklist: di
     meta["approved_by"] = reviewer.strip()
     meta["approved_at"] = _now()
     meta["review_notes"] = ""
-    meta["approved_hash"] = content_hash(meta, body)
+    meta["approved_hash"] = content_hash(meta, body, cfg)
     path.write_text(serialize(meta, body), encoding="utf-8")
     return read_article(root, cfg, article_id)
 
@@ -482,12 +499,12 @@ class PublishError(Exception):
     pass
 
 
-def _require_approved(meta: dict, body: str) -> None:
-    state = approval_state(meta, body)
+def _require_approved(meta: dict, body: str, cfg: dict) -> None:
+    state = approval_state(meta, body, cfg)
     if not state["approved"]:
         raise PublishError("Not approved. Approve it in SEO Studio first.")
     if not state["valid"]:
-        raise PublishError("Changed since approval. Re-approve it in SEO Studio first.")
+        raise PublishError("The article or its publish settings changed since approval. Re-approve it in SEO Studio first.")
 
 
 def _http_json(url: str, payload: dict, headers: dict, method: str = "POST") -> dict:
@@ -559,7 +576,7 @@ def build_payload(target: str, meta: dict, body: str, cfg: dict) -> dict:
 def publish(root: Path, cfg: dict, article_id: str, target: str, dry_run: bool = False) -> dict:
     path = _article_path(root, cfg, article_id)
     meta, body = parse_frontmatter(path.read_text(encoding="utf-8"))
-    _require_approved(meta, body)
+    _require_approved(meta, body, cfg)
     payload = build_payload(target, meta, body, cfg)
     if dry_run:
         return {"dry_run": True, "target": target, "payload": payload}

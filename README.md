@@ -7,7 +7,7 @@ An SEO engineer that works inside your website's repo. It audits and fixes techn
 - **Review:** edit every SEO field with live checks, Google and social previews, and JSON-LD. Approve with a checklist.
 - **Publish:** to your own site, dev.to and Hashnode (free APIs), each cross-post with a canonical link back to you. Copy-ready text for Medium, LinkedIn and Substack.
 
-> Approval is enforced three ways: the studio API only approves after the checklist is ticked, approval is tied to a hash of the content (any later edit voids it), and a Claude Code hook blocks Claude from writing approval fields or calling the approve endpoint.
+> Approval is enforced three ways: the studio API only approves after the checklist is ticked, approval is tied to a hash of the content and the publish settings it goes out with (a later change to either voids it), and a Claude Code hook blocks Claude from writing approval fields or calling the approve endpoint.
 
 ## Install
 
