@@ -1,6 +1,8 @@
 {
   "name": "seo-agent",
-  "owner": { "name": "YOUR_NAME" },
+  "owner": {
+    "name": "Diego M"
+  },
   "plugins": [
     {
       "name": "seo-agent",

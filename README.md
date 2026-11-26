@@ -12,7 +12,7 @@ An SEO engineer that works inside your website's repo. It audits and fixes techn
 ## Install
 
 ```
-/plugin marketplace add YOUR_GITHUB_USER/seo-agent
+/plugin marketplace add Diegos-Git/seo-agent
 /plugin install seo-agent@seo-agent
 ```
 
