@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SEO Studio</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='14' cy='14' r='9' fill='none' stroke='%232f6fed' stroke-width='3'/><path d='M21 21l7 7' stroke='%232f6fed' stroke-width='3' stroke-linecap='round'/></svg>">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><circle cx="14" cy="14" r="9" fill="none" stroke="currentColor" stroke-width="3"/><path d="M21 21l7 7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+      <span>SEO Studio</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-view="articles" role="tab">Articles <span class="count" id="review-count" hidden></span></button>
+      <button class="tab" data-view="audit" role="tab">Site audit <span class="count" id="audit-count" hidden></span></button>
+      <button class="tab" data-view="settings" role="tab">Settings</button>
+    </nav>
+    <div class="project" id="project" title=""></div>
+  </header>
+
+  <div id="setup-banner" class="banner warn" hidden>
+    No <code>seo-agent.config.json</code> found in this folder. Open <a href="#" data-goto="settings">Settings</a> and save to create one.
+  </div>
+
+  <!-- ARTICLES -->
+  <main id="view-articles" class="view articles-view">
+    <aside class="list-pane">
+      <div class="list-head">
+        <input type="search" id="search" placeholder="Search articles" aria-label="Search articles">
+        <button class="btn primary" id="new-article">New</button>
+      </div>
+      <div class="filters" id="filters"></div>
+      <ul class="article-list" id="article-list"></ul>
+      <div class="empty-list" id="empty-list" hidden>
+        <p><strong>No articles yet.</strong></p>
+        <p>Ask Claude: <em>“Write an article about &lt;topic&gt; for our product”</em>, or click <strong>New</strong>.</p>
+      </div>
+    </aside>
+
+    <section class="editor-pane" id="editor-pane">
+      <div class="placeholder" id="editor-placeholder">
+        <p>Select an article to review it.</p>
+        <p class="muted">Articles the agent marks ready appear under <strong>Needs review</strong>.</p>
+      </div>
+      <div class="editor" id="editor" hidden>
+        <div id="editor-banners"></div>
+        <div class="editor-head">
+          <span class="status-pill" id="ed-status"></span>
+          <div class="seg" role="tablist">
+            <button class="seg-btn active" data-mode="write">Write</button>
+            <button class="seg-btn" data-mode="preview">Preview</button>
+          </div>
+          <span class="spacer"></span>
+          <span class="save-state" id="save-state"></span>
+          <select id="ed-status-select" title="Workflow status" aria-label="Workflow status">
+            <option value="draft">Draft</option>
+            <option value="review">Ready for review</option>
+          </select>
+          <button class="btn" id="save-btn" title="Save (⌘S)">Save</button>
+        </div>
+        <input class="title-input" id="f-title-big" placeholder="Article title" aria-label="Title">
+        <textarea id="body" class="body-input" spellcheck="true" aria-label="Article body (Markdown)"></textarea>
+        <article id="preview" class="preview prose" hidden></article>
+      </div>
+    </section>
+
+    <aside class="seo-pane" id="seo-pane" hidden>
+      <section class="card score-card">
+        <div class="ring" id="score-ring"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15.9"/><circle class="ring-fg" id="ring-fg" cx="18" cy="18" r="15.9"/></svg><span id="score-num">0</span></div>
+        <div>
+          <div class="score-label" id="score-label">SEO score</div>
+          <div class="tally" id="tally"></div>
+          <div class="stats" id="stats"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Google preview</h3>
+        <div class="serp">
+          <div class="serp-site"><span class="serp-fav"></span><div><div class="serp-name" id="serp-name"></div><div class="serp-url" id="serp-url"></div></div></div>
+          <div class="serp-title" id="serp-title"></div>
+          <div class="serp-desc" id="serp-desc"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Search metadata</h3>
+        <label class="field"><span>SEO title <em class="counter" data-for="f-title" data-max="60"></em></span><input id="f-title"></label>
+        <label class="field"><span>Meta description <em class="counter" data-for="f-description" data-max="155"></em></span><textarea id="f-description" rows="3"></textarea></label>
+        <label class="field"><span>Focus keyword</span><input id="f-keyword" placeholder="the one query this should rank for"></label>
+        <label class="field"><span>Secondary keywords <em class="hint">comma separated</em></span><input id="f-secondary_keywords"></label>
+        <label class="field"><span>URL slug</span><input id="f-slug" pattern="[a-z0-9-]+"></label>
+        <label class="field"><span>Canonical URL <em class="hint">blank = your site</em></span><input id="f-canonical_url"></label>
+      </section>
+
+      <section class="card">
+        <h3>Social & distribution</h3>
+        <div class="social" id="social-card">
+          <div class="social-img" id="social-img"><span>No cover image</span></div>
+          <div class="social-body"><div class="social-domain" id="social-domain"></div><div class="social-title" id="social-title"></div><div class="social-desc" id="social-desc"></div></div>
+        </div>
+        <label class="field"><span>Cover image URL</span><input id="f-cover_image" placeholder="https://…"></label>
+        <label class="field"><span>Cover alt text</span><input id="f-cover_alt"></label>
+        <label class="field"><span>Tags <em class="counter" data-for="f-tags" data-max="4" data-list></em></span><input id="f-tags" placeholder="seo, nextjs"></label>
+        <div class="row2">
+          <label class="field"><span>Author</span><input id="f-author"></label>
+          <label class="field"><span>Date</span><input id="f-date" type="date"></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Checks</h3>
+        <div id="checks"></div>
+      </section>
+
+      <section class="card">
+        <h3>Structured data <button class="link-btn" id="copy-schema">Copy</button></h3>
+        <pre class="code" id="schema"></pre>
+      </section>
+
+      <section class="card review-card" id="review-card"></section>
+    </aside>
+  </main>
+
+  <!-- AUDIT -->
+  <main id="view-audit" class="view page-view" hidden>
+    <div class="page">
+      <div class="page-head">
+        <div>
+          <h1>Site audit</h1>
+          <p class="muted" id="audit-meta"></p>
+        </div>
+        <button class="btn primary" id="audit-save">Save changes</button>
+      </div>
+      <div class="audit-summary" id="audit-summary"></div>
+      <div class="filters" id="audit-filters"></div>
+      <div id="audit-list"></div>
+      <div class="empty-page" id="audit-empty" hidden>
+        <h2>No audit yet</h2>
+        <p>Ask Claude: <em>“Run an SEO audit on this site”</em>. Findings appear here so you can track and edit them.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- SETTINGS -->
+  <main id="view-settings" class="view page-view" hidden>
+    <form class="page settings" id="settings-form">
+      <div class="page-head">
+        <div><h1>Settings</h1><p class="muted">Saved to <code>seo-agent.config.json</code> in your project.</p></div>
+        <button class="btn primary" type="submit">Save settings</button>
+      </div>
+      <section class="card">
+        <h3>Site</h3>
+        <label class="field"><span>Site URL</span><input name="site_url" placeholder="https://yourproduct.com"></label>
+        <label class="field"><span>Blog path</span><input name="blog_path" placeholder="/blog/"></label>
+        <label class="field"><span>Default author</span><input name="default_author"></label>
+        <label class="field"><span>Articles folder <em class="hint">drafts live here</em></span><input name="articles_dir"></label>
+      </section>
+      <section class="card">
+        <h3>Product <em class="hint">the agent grounds every article in these sources</em></h3>
+        <label class="field"><span>Product name</span><input name="product.name"></label>
+        <label class="field"><span>One-line description</span><input name="product.description"></label>
+        <label class="field"><span>Source files and folders <em class="hint">one per line</em></span><textarea name="product.sources" rows="3"></textarea></label>
+      </section>
+      <section class="card">
+        <h3>Publishing targets</h3>
+        <div class="target">
+          <div><strong>Your site</strong><p class="muted">Copies approved articles into your site's content folder with SEO frontmatter.</p></div>
+        </div>
+        <div class="row2">
+          <label class="field"><span>Output folder</span><input name="site.output_dir" placeholder="src/content/blog"></label>
+          <label class="field"><span>Filename pattern</span><input name="site.filename_pattern" placeholder="{slug}.md or {date}-{slug}.md"></label>
+        </div>
+        <div class="target">
+          <label class="switch"><input type="checkbox" name="devto.enabled"><span></span></label>
+          <div><strong>dev.to</strong> <span class="key-state" id="key-devto"></span><p class="muted">Free API. Set <code>DEVTO_API_KEY</code> in your shell before starting the studio. Posts link back with a canonical URL.</p></div>
+        </div>
+        <div class="target">
+          <label class="switch"><input type="checkbox" name="hashnode.enabled"><span></span></label>
+          <div><strong>Hashnode</strong> <span class="key-state" id="key-hashnode"></span><p class="muted">Free API. Set <code>HASHNODE_TOKEN</code>, plus your publication ID below.</p></div>
+        </div>
+        <label class="field"><span>Hashnode publication ID</span><input name="hashnode.publication_id"></label>
+        <p class="muted small">Medium, LinkedIn and Substack: use <strong>Copy for manual posting</strong> on an approved article. Medium's “Import a story” sets the canonical link for you.</p>
+      </section>
+    </form>
+  </main>
+
+  <dialog id="new-dialog">
+    <form method="dialog" id="new-form">
+      <h2>New article</h2>
+      <label class="field"><span>Title</span><input name="title" required></label>
+      <label class="field"><span>Focus keyword</span><input name="keyword"></label>
+      <label class="field"><span>Slug</span><input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*"></label>
+      <div class="dialog-actions"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Create</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="payload-dialog">
+    <form method="dialog">
+      <h2 id="payload-title">Payload preview</h2>
+      <pre class="code tall" id="payload-body"></pre>
+      <div class="dialog-actions"><button class="btn" value="close">Close</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/markdown.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "seo-agent",
+  "version": "0.1.0",
+  "description": "SEO agent for Claude Code: audits and fixes your site, drafts product articles, and publishes them only after a person approves them in a local review UI.",
+  "author": { "name": "YOUR_NAME" },
+  "license": "MIT",
+  "homepage": "https://github.com/YOUR_GITHUB_USER/seo-agent",
+  "repository": "https://github.com/YOUR_GITHUB_USER/seo-agent",
+  "keywords": ["seo", "content", "blogging", "dev.to", "hashnode", "technical-seo"]
+}

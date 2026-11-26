@@ -1,0 +1,18 @@
+{
+  "site_url": "https://acme-deploy.dev",
+  "blog_path": "/blog/",
+  "articles_dir": "content/articles",
+  "audit_file": ".seo/audit.json",
+  "default_author": "Sam Rivera",
+  "product": {
+    "name": "Acme Deploy",
+    "description": "Example product used to demo SEO Studio.",
+    "sources": ["README.md", "docs/"]
+  },
+  "site": {
+    "output_dir": "src/content/blog",
+    "filename_pattern": "{slug}.md"
+  },
+  "devto": { "enabled": true },
+  "hashnode": { "enabled": false, "publication_id": "" }
+}

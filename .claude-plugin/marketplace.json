@@ -1,0 +1,11 @@
+{
+  "name": "seo-agent",
+  "owner": { "name": "YOUR_NAME" },
+  "plugins": [
+    {
+      "name": "seo-agent",
+      "source": "./",
+      "description": "Audit, fix, write and publish with human approval. Includes the SEO Studio review UI."
+    }
+  ]
+}

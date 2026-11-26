@@ -1,0 +1,10 @@
+{
+  "generated_at": "2026-11-26T10:00:00Z",
+  "site": "https://acme-deploy.dev",
+  "findings": [
+    {"id": "sitemap-missing", "category": "Indexing", "severity": "high", "title": "No sitemap.xml", "detail": "Search engines must discover pages through links alone. 14 docs pages have no inbound links.", "location": "public/", "recommendation": "Generate sitemap.xml at build time and reference it in robots.txt.", "auto_fixable": true, "status": "open", "notes": ""},
+    {"id": "duplicate-titles", "category": "On-page", "severity": "medium", "title": "9 pages share the title \"Acme Deploy\"", "detail": "All docs pages use the layout's default title.", "location": "src/layouts/Docs.astro", "recommendation": "Build the title from the page's frontmatter: \"{page} | Acme Deploy\".", "auto_fixable": true, "status": "open", "notes": ""},
+    {"id": "hero-image-size", "category": "Performance", "severity": "medium", "title": "Homepage hero image is 2.4 MB PNG", "detail": "Largest Contentful Paint is about 3.8s on mobile.", "location": "public/hero.png", "recommendation": "Serve AVIF/WebP at 1600px wide with explicit width and height.", "auto_fixable": true, "status": "open", "notes": ""},
+    {"id": "no-pricing-page-schema", "category": "Structured data", "severity": "low", "title": "No SoftwareApplication schema", "detail": "", "location": "src/pages/index.astro", "recommendation": "Add SoftwareApplication JSON-LD with name, category and offers.", "auto_fixable": true, "status": "fixed", "notes": "Done in #42"}
+  ]
+}
